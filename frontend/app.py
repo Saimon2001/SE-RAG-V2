@@ -24,7 +24,17 @@ if submitted:
                     # Streamlit can render Markdown directly
                     st.markdown("### 📄 Resumen generado")
                     st.markdown(result["response"])
+
+                    # Display parsed values for debugging
+                    if "parsed" in result and result["parsed"]:
+                        with st.expander("🔍 Ver valores parseados (Debug)"):
+                            st.json(result["parsed"])
                 else:
                     st.error(f"Error: {result.get('error', 'Respuesta inesperada')}")
+
+                    # Show parsed values even on error for debugging
+                    if "parsed" in result and result["parsed"]:
+                        with st.expander("🔍 Ver valores parseados enviados (Debug)"):
+                            st.json(result["parsed"])
             except Exception as e:
                 st.error(f"No se pudo conectar con el backend: {e}")

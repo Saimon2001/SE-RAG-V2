@@ -76,6 +76,7 @@ Ahora procesa esta pregunta: "{user_input}"
 @router.post("/queryNatural")
 def query_from_natural(request: Request, body: NaturalQuery):
     prompt = PROMPT_TEMPLATE.format(user_input=body.question)
+    parsed = None
 
     try:
         parsed = query_ollama_llm(prompt=prompt, model="llama32")
@@ -88,7 +89,7 @@ def query_from_natural(request: Request, body: NaturalQuery):
             filters=Filter.by_property("string_project").equal(parsed["filter"])
         )
 
-        return {"response": gen.generative.text}
+        return {"response": gen.generative.text, "parsed": parsed}
 
     except Exception as e:
-        return {"error": str(e)}
+        return {"error": str(e), "parsed": parsed}

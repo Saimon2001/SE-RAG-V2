@@ -101,12 +101,12 @@ async def query_from_natural(request: Request, body: NaturalQuery):
     parsed = None
 
     try:
-        # Step 1: Parse query with LLM
+        #Parse query with LLM
         logger.info("Step 1: Sending query to Ollama for parsing")
         parsed = await query_ollama_llm_async(prompt=prompt, model="llama32", timeout=30)
         logger.info(f"LLM parsed successfully: {parsed}")
 
-        # Step 2: Query Weaviate (retrieve chunks without generation)
+        #Query Weaviate (retrieve chunks without generation)
         docs = request.app.state.docs
         logger.info(f"Step 2: Querying Weaviate - query='{parsed['query']}', filter={parsed['filter']}")
 
@@ -126,14 +126,14 @@ async def query_from_natural(request: Request, body: NaturalQuery):
 
         logger.info(f"Weaviate query successful - retrieved {len(response.objects)} chunks")
 
-        # Step 3: Extract properties from retrieved chunks
+        #Extract properties from retrieved chunks
         chunks = []
         for obj in response.objects:
             chunks.append(obj.properties)
 
         logger.info(f"Step 3: Extracted {len(chunks)} document properties")
 
-        # Step 4: Generate response using Ollama directly
+        #Generate response using Ollama directly
         logger.info("Step 4: Generating response with Ollama")
         generated_text = await generate_response_from_context_async(
             context_chunks=chunks,
